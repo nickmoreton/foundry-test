@@ -4,6 +4,14 @@
 
 This repository is a server-rendered Django task list. The `config/` package holds project settings, root URLs, and the ASGI and WSGI entry points. The `tasks/` app owns the model, form, views, and URL patterns under the `tasks` namespace. Keep schema changes in `tasks/migrations/` and tests in `tasks/tests.py`. The page and its inline CSS live in `tasks/templates/tasks/task_list.html`. Local development uses SQLite and requires no frontend build.
 
+The `task_list` view handles both showing the list and adding a task. A valid POST redirects back to the list, and an invalid one re-renders the page with the form errors. `task_toggle` accepts POST only and flips `is_done`.
+
+`/admin/` is routed, but `Task` isn't registered there. `config/settings.py` is for local development only, with `DEBUG = True` and a generated secret key that's committed to the repository.
+
+## Scope
+
+The app is deliberately minimal. The "Not built yet" section of `README.md` lists the features left out on purpose, so don't add them unless asked. When you build one, remove it from that list.
+
 ## Build, Test, and Development Commands
 
 Use uv with Python 3.14, as pinned in `.python-version`. Run these commands from the repository root.
