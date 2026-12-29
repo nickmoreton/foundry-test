@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-gb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #ddd; }
+    li span { overflow-wrap: anywhere; }
+    .done { color: #666; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+  <h1>Tasks</h1>
+
+  <form method="post" action="{% url 'tasks:list' %}">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Add task</button>
+  </form>
+
+  <ul>
+    {% for task in tasks %}
+      <li>
+        <span{% if task.is_done %} class="done"{% endif %}>{{ task.title }}</span>
+        <form method="post" action="{% url 'tasks:toggle' task.pk %}">
+          {% csrf_token %}
+          <button type="submit" aria-label="{% if task.is_done %}Undo{% else %}Done{% endif %}: {{ task.title }}">{% if task.is_done %}Undo{% else %}Done{% endif %}</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
