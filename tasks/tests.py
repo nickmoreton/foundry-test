@@ -1,3 +1,5 @@
+import re
+
 from django.test import TestCase
 from django.urls import reverse, reverse_lazy
 
@@ -25,6 +27,47 @@ class TaskListTests(TestCase):
         response = self.client.post(self.url, {'title': '   '})
         self.assertContains(response, 'This field is required.')
         self.assertFalse(Task.objects.exists())
+
+    def test_error_is_linked_to_the_field(self):
+        response = self.client.post(self.url, {'title': '   '})
+        self.assertContains(response, 'id="id_title_error"')
+        self.assertContains(response, 'aria-describedby="id_title_error"')
+        self.assertContains(response, 'aria-invalid="true"')
+
+    def test_tasks_are_listed_oldest_first(self):
+        Task.objects.create(title='First task')
+        Task.objects.create(title='Second task', is_done=True)
+        Task.objects.create(title='Third task')
+        html = self.client.get(self.url).content.decode()
+        titles = re.findall(r'<span[^>]*>(.*?)</span>', html)
+        self.assertEqual(titles, ['First task', 'Second task', 'Third task'])
+
+    def test_wording_and_field_label(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, '<h1>Tasks</h1>', html=True)
+        self.assertContains(response, '<label for="id_title">Title:</label>', html=True)
+        self.assertContains(response, 'Add task')
+
+    def test_toggle_buttons_name_their_task(self):
+        Task.objects.create(title='Buy milk')
+        Task.objects.create(title='Post letter', is_done=True)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            '<button type="submit" aria-label="Done: Buy milk">Done</button>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<button type="submit" aria-label="Undo: Post letter">Undo</button>',
+            html=True,
+        )
+
+    def test_page_loads_no_scripts_or_external_files(self):
+        response = self.client.get(self.url)
+        for text in ('<script', '<link', '<img', '@import', 'url(', '//'):
+            with self.subTest(text=text):
+                self.assertNotContains(response, text)
 
 
 class TaskToggleTests(TestCase):
