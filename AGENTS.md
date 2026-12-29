@@ -33,3 +33,16 @@ Use Django’s `TestCase` and test client. Name methods `test_<behavior>` and gr
 ## Commits and Pull Requests
 
 Follow the history’s short, imperative commit subjects, such as `Add tasks app for listing, adding and completing tasks`. In the pull request, summarize the change, report test results, link any related issue, and include a screenshot for visible changes. Update the README if setup steps or supported features change.
+
+## Foundry workflow
+
+Features are built in four steps. Each step has instructions in `.foundry/workflow/`:
+
+1. `1-spec.md`: agree what to build
+2. `2-plan.md`: agree how to build it
+3. `3-build.md`: write the code and tests
+4. `4-verify.md`: check the result against the spec
+
+When the user asks for one of these steps, read its file and follow it exactly. Do one step at a time, and wait for the user to ask for the next one. Specs and plans are in `specs/`.
+
+Small fixes don't need the workflow unless the user asks for it.
